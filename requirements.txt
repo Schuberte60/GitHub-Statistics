@@ -1,0 +1,2 @@
+# Keine externen Python-Pakete erforderlich.
+tzdata>=2024.1

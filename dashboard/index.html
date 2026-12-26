@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schuberte60 – GitHub Statistics</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    font-family: system-ui, Segoe UI, Arial, sans-serif;
+    color: #e8edf5;
+    background: #101722;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    padding: 28px max(22px, calc((100% - 1200px) / 2));
+    background: #182435;
+    border-bottom: 1px solid #2b3b50;
+}
+
+h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+header p {
+    margin: 0;
+    color: #aab8ca;
+}
+
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+}
+
+.card,
+.panel {
+    background: #182435;
+    border: 1px solid #2b3b50;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.label {
+    color: #aab8ca;
+    font-size: .9rem;
+}
+
+.value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+h2 {
+    font-size: 1.1rem;
+    margin: 0 0 14px;
+}
+
+canvas {
+    width: 100%;
+    max-height: 300px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #2b3b50;
+}
+
+th {
+    color: #aab8ca;
+}
+
+a {
+    color: #78baff;
+}
+
+.muted {
+    color: #aab8ca;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+input,
+select {
+    background: #101722;
+    color: #e8edf5;
+    border: 1px solid #40536b;
+    border-radius: 7px;
+    padding: 9px;
+}
+
+.status {
+    margin-top: 12px;
+    color: #aab8ca;
+    font-size: .88rem;
+}
+
+@media(max-width: 600px) {
+    main {
+        padding: 0 12px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 id="title">GitHub Statistics</h1>
+    <p id="subtitle">Zentrale Projektübersicht · Schuberte60</p>
+</header>
+
+<main>
+
+<section class="cards">
+
+    <div class="card">
+        <div class="label">Repositories</div>
+        <div class="value" id="repoCount">–</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Stars gesamt</div>
+        <div class="value" id="stars">–</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Forks gesamt</div>
+        <div class="value" id="forks">–</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Release-Downloads</div>
+        <div class="value" id="downloads">–</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Views (letzter Snapshot, 14 Tage)</div>
+        <div class="value" id="views">–</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Clones (letzter Snapshot, 14 Tage)</div>
+        <div class="value" id="clones">–</div>
+    </div>
+
+</section>
+
+<div class="toolbar">
+
+    <label>
+        Repository
+        <select id="repoFilter">
+            <option value="">Alle Repositories</option>
+        </select>
+    </label>
+
+    <label>
+        Zeitraum
+        <select id="range">
+            <option value="30">30 Tage</option>
+            <option value="90">90 Tage</option>
+            <option value="365">1 Jahr</option>
+            <option value="all">Gesamte Historie</option>
+        </select>
+    </label>
+
+    <a href="./data/dashboard.json" download>
+        JSON-Daten exportieren
+    </a>
+
+</div>
+
+<section class="grid">
+
+    <div class="panel">
+        <h2>Views und Clones – archivierte 14-Tage-Snapshots</h2>
+        <canvas id="trafficChart"></canvas>
+    </div>
+
+    <div class="panel">
+        <h2>Stars und Forks – Verlauf</h2>
+        <canvas id="growthChart"></canvas>
+    </div>
+
+    <div class="panel">
+        <h2>Release-Downloads nach Version/Datei</h2>
+        <canvas id="downloadChart"></canvas>
+    </div>
+
+    <div class="panel">
+        <h2>Repositories</h2>
+
+        <div style="overflow:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Projekt</th>
+                        <th>Sprache</th>
+                        <th>Stars</th>
+                        <th>Forks</th>
+                    </tr>
+                </thead>
+
+                <tbody id="repoTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<p class="status" id="status">
+    Lade Statistikdaten …
+</p>
+
+</main>
+
+<script>
+
+let DATA;
+let charts = [];
+
+const fmt = n =>
+    Number(n || 0).toLocaleString('de-AT');
+
+
+function chart(id, type, data, options = {}) {
+
+    const c = new Chart(
+        document.getElementById(id),
+        {
+            type,
+            data,
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#dce6f2'
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#aab8ca'
+                        },
+                        grid: {
+                            color: '#2b3b50'
+                        }
+                    },
+
+                    y: {
+                        ticks: {
+                            color: '#aab8ca'
+                        },
+                        grid: {
+                            color: '#2b3b50'
+                        }
+                    }
+                },
+
+                ...options
+            }
+        }
+    );
+
+    charts.push(c);
+}
+
+
+function selectedRepo() {
+    return document.getElementById('repoFilter').value;
+}
+
+
+function filteredRows(rows) {
+
+    const repo = selectedRepo();
+
+    return rows.filter(x =>
+        !repo || x.repository === repo
+    );
+}
+
+
+function withinRange(rows) {
+
+    const value = document.getElementById('range').value;
+
+    if (value === 'all') {
+        return rows;
+    }
+
+    const cutoff = new Date();
+
+    cutoff.setDate(
+        cutoff.getDate() - Number(value)
+    );
+
+    return rows.filter(x =>
+        x.date && new Date(x.date) >= cutoff
+    );
+}
+
+
+/*
+ * Ermittelt für jedes Repository und jede Traffic-Metrik
+ * den jeweils neuesten verfügbaren Snapshot.
+ *
+ * Dadurch werden Views und Clones über alle ausgewählten
+ * Repositories korrekt summiert.
+ */
+
+function latestTrafficTotals(rows, metric) {
+
+    const latest = new Map();
+
+    rows.forEach(row => {
+
+        if (row.metric !== metric || row.status !== 'ok') {
+            return;
+        }
+
+        const key = row.repository;
+
+        const previous = latest.get(key);
+
+        if (
+            !previous ||
+            String(row.date) > String(previous.date)
+        ) {
+            latest.set(key, row);
+        }
+
+    });
+
+    if (latest.size === 0) {
+        return null;
+    }
+
+    let total = 0;
+
+    latest.forEach(row => {
+
+        if (row.count_14d !== null && row.count_14d !== undefined) {
+            total += Number(row.count_14d) || 0;
+        }
+
+    });
+
+    return total;
+}
+
+
+/*
+ * Release-Daten enthalten kumulative Download-Zähler.
+ *
+ * Deshalb wird pro Asset nur der jeweils neueste
+ * bekannte Datensatz verwendet.
+ */
+
+function latestReleaseAssets(rows) {
+
+    const latest = new Map();
+
+    rows.forEach(row => {
+
+        const key = row.asset_id !== null &&
+                    row.asset_id !== undefined
+            ? String(row.asset_id)
+            : [
+                row.repository || '',
+                row.release_id || '',
+                row.asset_name || ''
+              ].join('|');
+
+        const previous = latest.get(key);
+
+        if (
+            !previous ||
+            String(row.date || '') > String(previous.date || '')
+        ) {
+            latest.set(key, row);
+        }
+
+    });
+
+    return Array.from(latest.values());
+}
+
+
+function render() {
+
+    charts.forEach(c => c.destroy());
+    charts = [];
+
+    const repoFilter = selectedRepo();
+
+    const repos = (DATA.repositories || []).filter(r =>
+        !repoFilter || r.full_name === repoFilter
+    );
+
+    const traffic = withinRange(
+        filteredRows(DATA.traffic || [])
+    );
+
+    const metrics = withinRange(
+        filteredRows(DATA.repository_metrics || [])
+    );
+
+    const releases = filteredRows(
+        DATA.releases || []
+    );
+
+    /*
+     * Repository-Kennzahlen
+     */
+
+    const stars = repos.reduce(
+        (a, r) => a + (Number(r.stars) || 0),
+        0
+    );
+
+    const forks = repos.reduce(
+        (a, r) => a + (Number(r.forks) || 0),
+        0
+    );
+
+    /*
+     * Release-Downloads:
+     * Nur der letzte Zählerstand jedes Assets.
+     */
+
+    const releaseAssets = latestReleaseAssets(releases);
+
+    const totalDownloads = releaseAssets.reduce(
+        (a, r) => a + (Number(r.download_count) || 0),
+        0
+    );
+
+    /*
+     * Traffic-Kennzahlen:
+     * Neuester Snapshot je Repository summieren.
+     */
+
+    const allTraffic = filteredRows(
+        DATA.traffic || []
+    );
+
+    const views = latestTrafficTotals(
+        allTraffic,
+        'views'
+    );
+
+    const clones = latestTrafficTotals(
+        allTraffic,
+        'clones'
+    );
+
+    document.getElementById('repoCount').textContent =
+        fmt(repos.length);
+
+    document.getElementById('stars').textContent =
+        fmt(stars);
+
+    document.getElementById('forks').textContent =
+        fmt(forks);
+
+    document.getElementById('downloads').textContent =
+        fmt(totalDownloads);
+
+    document.getElementById('views').textContent =
+        views === null ? '–' : fmt(views);
+
+    document.getElementById('clones').textContent =
+        clones === null ? '–' : fmt(clones);
+
+
+    /*
+     * Traffic-Verlauf
+     *
+     * Die täglichen Werte sind Summen der archivierten
+     * 14-Tage-Snapshots aller ausgewählten Repositories.
+     */
+
+    const daily = {};
+
+    traffic.forEach(x => {
+
+        if (x.status !== 'ok') {
+            return;
+        }
+
+        if (x.metric !== 'views' && x.metric !== 'clones') {
+            return;
+        }
+
+        if (!daily[x.date]) {
+            daily[x.date] = {
+                views: 0,
+                clones: 0
+            };
+        }
+
+        daily[x.date][x.metric] +=
+            Number(x.count_14d) || 0;
+
+    });
+
+    const dates = Object.keys(daily).sort();
+
+    chart(
+        'trafficChart',
+        'line',
+        {
+            labels: dates,
+
+            datasets: [
+                {
+                    label: 'Views (rollierende 14 Tage)',
+                    data: dates.map(d => daily[d].views),
+                    borderColor: '#63b3ed'
+                },
+                {
+                    label: 'Clones (rollierende 14 Tage)',
+                    data: dates.map(d => daily[d].clones),
+                    borderColor: '#68d391'
+                }
+            ]
+        }
+    );
+
+
+    /*
+     * Stars- und Fork-Verlauf
+     */
+
+    const grouped = {};
+
+    metrics.forEach(x => {
+
+        if (!grouped[x.date]) {
+            grouped[x.date] = {
+                stars: 0,
+                forks: 0
+            };
+        }
+
+        grouped[x.date].stars +=
+            Number(x.stars) || 0;
+
+        grouped[x.date].forks +=
+            Number(x.forks) || 0;
+
+    });
+
+    const metricDates = Object.keys(grouped).sort();
+
+    chart(
+        'growthChart',
+        'line',
+        {
+            labels: metricDates,
+
+            datasets: [
+                {
+                    label: 'Stars',
+                    data: metricDates.map(d => grouped[d].stars),
+                    borderColor: '#f6c85f'
+                },
+                {
+                    label: 'Forks',
+                    data: metricDates.map(d => grouped[d].forks),
+                    borderColor: '#c792ea'
+                }
+            ]
+        }
+    );
+
+
+    /*
+     * Release-Downloads nach Version und Datei
+     *
+     * Auch hier ausschließlich die neuesten Asset-Zähler.
+     */
+
+    const assets = {};
+
+    releaseAssets.forEach(x => {
+
+        const key =
+            (x.repository || '') +
+            ' · ' +
+            (x.tag_name || '') +
+            ' · ' +
+            (x.asset_name || '');
+
+        assets[key] = Number(x.download_count) || 0;
+
+    });
+
+    const names = Object.keys(assets).sort(
+        (a, b) => assets[b] - assets[a]
+    ).slice(0, 20);
+
+    chart(
+        'downloadChart',
+        'bar',
+        {
+            labels: names,
+
+            datasets: [
+                {
+                    label: 'Downloads (aktueller kumulativer Asset-Zähler)',
+                    data: names.map(n => assets[n]),
+                    backgroundColor: '#63b3ed'
+                }
+            ]
+        },
+        {
+            indexAxis: 'y'
+        }
+    );
+
+
+    /*
+     * Repository-Tabelle
+     */
+
+    const body = document.getElementById('repoTable');
+
+    body.replaceChildren();
+
+    repos
+        .sort((a, b) =>
+            (Number(b.stars) || 0) -
+            (Number(a.stars) || 0)
+        )
+        .forEach(r => {
+
+            const tr = document.createElement('tr');
+
+            const nameCell = document.createElement('td');
+            const link = document.createElement('a');
+
+            link.textContent = r.name || r.full_name || 'Unbekannt';
+            link.href = r.html_url || '#';
+            link.target = '_blank';
+            link.rel = 'noopener';
+
+            nameCell.appendChild(link);
+
+            const languageCell = document.createElement('td');
+            languageCell.textContent = r.language || '–';
+
+            const starsCell = document.createElement('td');
+            starsCell.textContent = fmt(r.stars);
+
+            const forksCell = document.createElement('td');
+            forksCell.textContent = fmt(r.forks);
+
+            tr.append(
+                nameCell,
+                languageCell,
+                starsCell,
+                forksCell
+            );
+
+            body.appendChild(tr);
+
+        });
+
+
+    /*
+     * Statusmeldung
+     */
+
+    document.getElementById('status').textContent =
+        'Datenstand: ' +
+        (DATA.generated_at || 'unbekannt') +
+        ' · Traffic-Zähler sind rollierende 14-Tage-Werte. ' +
+        'Die Summen täglicher Snapshots dürfen nicht als ' +
+        'eindeutige Tageszugriffe interpretiert werden.';
+
+}
+
+
+/*
+ * Initialisierung
+ */
+
+async function start() {
+
+    try {
+
+        const res = await fetch('./data/dashboard.json');
+
+        if (!res.ok) {
+            throw new Error('dashboard.json nicht gefunden');
+        }
+
+        DATA = await res.json();
+
+        document.getElementById('title').textContent =
+            DATA.title || 'GitHub Statistics';
+
+        document.getElementById('subtitle').textContent =
+            'GitHub-Konto: ' + (DATA.owner || 'Schuberte60');
+
+        const sel = document.getElementById('repoFilter');
+
+        (DATA.repositories || []).forEach(r => {
+
+            const option = document.createElement('option');
+
+            option.value = r.full_name;
+            option.textContent = r.name;
+
+            sel.appendChild(option);
+
+        });
+
+        sel.addEventListener('change', render);
+
+        document.getElementById('range').addEventListener(
+            'change',
+            render
+        );
+
+        render();
+
+    } catch (e) {
+
+        document.getElementById('status').textContent =
+            'Fehler: ' +
+            e.message +
+            '. Prüfe den Datenpfad und starte zuerst den Collector.';
+
+    }
+
+}
+
+start();
+
+</script>
+
+</body>
+</html>

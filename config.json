@@ -1,0 +1,9 @@
+{
+  "owner": "Schuberte60",
+  "include_private": false,
+  "exclude_repositories": [
+    "GitHub-Statistics"
+  ],
+  "dashboard_title": "Schuberte60 – GitHub Statistics",
+  "timezone": "Europe/Vienna"
+}

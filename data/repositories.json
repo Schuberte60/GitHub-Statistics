@@ -1,7 +1,7 @@
 [
   {
-    "date": "2026-12-26",
-    "collected_at": "2026-12-26T20:55:59.106496+00:00",
+    "date": "2026-12-27",
+    "collected_at": "2026-12-27T10:32:56.038104+00:00",
     "name": "MultiSpiralSlicer",
     "full_name": "Schuberte60/MultiSpiralSlicer",
     "html_url": "https://github.com/Schuberte60/MultiSpiralSlicer",
@@ -17,8 +17,8 @@
     "default_branch": "main"
   },
   {
-    "date": "2026-12-26",
-    "collected_at": "2026-12-26T20:55:59.106496+00:00",
+    "date": "2026-12-27",
+    "collected_at": "2026-12-27T10:32:56.038104+00:00",
     "name": "interferosim",
     "full_name": "Schuberte60/interferosim",
     "html_url": "https://github.com/Schuberte60/interferosim",
@@ -27,15 +27,15 @@
     "stars": 0,
     "forks": 0,
     "watchers": 0,
-    "open_issues": 1,
+    "open_issues": 0,
     "language": "Jupyter Notebook",
     "created_at": "2026-11-23T22:10:50Z",
     "updated_at": "2026-11-23T22:46:08Z",
     "default_branch": "main"
   },
   {
-    "date": "2026-12-26",
-    "collected_at": "2026-12-26T20:55:59.106496+00:00",
+    "date": "2026-12-27",
+    "collected_at": "2026-12-27T10:32:56.038104+00:00",
     "name": "snapmaker-manual-leveling",
     "full_name": "Schuberte60/snapmaker-manual-leveling",
     "html_url": "https://github.com/Schuberte60/snapmaker-manual-leveling",
